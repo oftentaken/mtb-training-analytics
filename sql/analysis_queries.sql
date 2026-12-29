@@ -1,9 +1,4 @@
--- =========================================================
--- MTB Training Analytics — SQL Analysis Queries
--- Run against: data/processed/mtb_analytics.db (table: rides)
--- =========================================================
-
--- 1. Yearly summary: ride count, total distance, avg heart rate
+-- 1. Yearly summary
 SELECT
     year,
     COUNT(*) AS rides,
@@ -15,7 +10,7 @@ GROUP BY year
 ORDER BY year;
 
 
--- 2. Monthly seasonality: which months do I ride most?
+-- 2. Monthly seasonality
 SELECT
     month,
     COUNT(*) AS rides,
@@ -25,7 +20,7 @@ GROUP BY month
 ORDER BY month;
 
 
--- 3. Top 10 longest rides of all time
+-- 3. Top 10 longest rides
 SELECT
     date,
     distance_km,
@@ -37,8 +32,7 @@ ORDER BY distance_km DESC
 LIMIT 10;
 
 
--- 4. Fitness trend: VAM (vertical ascent per hour) by year
--- Higher VAM at lower heart rate = improved climbing fitness
+-- 4. Average VAM and heart rate by year (HR recorded from 2024)
 SELECT
     year,
     ROUND(AVG(avg_heart_rate), 1) AS avg_hr,
@@ -50,7 +44,7 @@ GROUP BY year
 ORDER BY year;
 
 
--- 5. Weekday vs weekend ride distribution
+-- 5. Weekday vs weekend rides
 SELECT
     CASE
         WHEN day_of_week IN ('Saturday', 'Sunday') THEN 'Weekend'

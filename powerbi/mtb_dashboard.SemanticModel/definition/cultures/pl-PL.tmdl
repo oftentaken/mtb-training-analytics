@@ -1,0 +1,199 @@
+cultureInfo pl-PL
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "mtb_rides_clean.total_rides": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mtb_rides_clean",
+			          "ConceptualProperty": "Total Rides"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Rides": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "mtb_rides_clean.total_distance_km": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mtb_rides_clean",
+			          "ConceptualProperty": "Total Distance (km)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Distance (km)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "mtb_rides_clean.total_elevation_m": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mtb_rides_clean",
+			          "ConceptualProperty": "Total Elevation (m)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Elevation (m)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Elevation gain (m)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "mtb_rides_clean.avg_vam_m_h": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mtb_rides_clean",
+			          "ConceptualProperty": "Avg VAM (m/h)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Avg VAM (m/h)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "mtb_rides_clean.avg_heart_rate_bpm": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mtb_rides_clean",
+			          "ConceptualProperty": "Avg Heart Rate (bpm)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Avg HR (bpm, 2024+)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Avg HR (bpm)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "mtb_rides_clean.total_duration_h": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mtb_rides_clean",
+			          "ConceptualProperty": "Total Duration (h)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Duration (h)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "mtb_rides_clean.avg_vam_yoy_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mtb_rides_clean",
+			          "ConceptualProperty": "Avg VAM YoY (%)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Avg VAM YoY (%)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "mtb_rides_clean.avg_hr_yoy_bpm": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mtb_rides_clean",
+			          "ConceptualProperty": "Avg HR YoY (bpm)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Avg HR YoY (bpm)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

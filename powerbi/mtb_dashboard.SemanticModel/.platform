@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "mtb_dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "70937d68-d392-43a8-affe-a9cd70855012"
+  }
+}

@@ -1,63 +1,47 @@
 # MTB Training Analytics
 
-Personal mountain biking training data — from raw Garmin FIT files to a full 
-Python → SQL → Power BI analytics pipeline.
+Personal mountain biking data from my Garmin FIT exports, processed with Python and SQLite and visualized in Power BI.
 
 ![Dashboard screenshot](powerbi/dashboard_screenshot.png)
 
-## Project status
-✅ Complete: 428 MTB rides (2023–2026) parsed, cleaned, analyzed, and 
-visualized with an interactive Power BI dashboard. Will continue to grow 
-as new rides accumulate.
+## Question
 
-## The question
-Is my MTB fitness actually improving season over season — and how do I prove 
-it in a way that isn't misleading?
+How did my MTB volume, climbing pace (VAM), and heart rate change across the 2023–2026 seasons, and how much can those numbers actually say about fitness?
 
-## Key findings
-- **510 rides parsed** from 18,398 raw Garmin FIT files (most files are 
-  passive background monitoring, not activities); **430 confirmed as 
-  mountain biking** after cleaning.
-- **Clear seasonal pattern**: rides peak in May, drop to near-zero in winter.
-- **Naive comparison is misleading**: average speed alone suggested fitness 
-  declined in 2026 vs 2025. Adjusting for terrain difficulty using **VAM 
-  (vertical ascent per hour)** revealed the opposite — 2025→2026 shows a 
-  genuine fitness gain (VAM up, heart rate down), since 2026 rides covered 
-  steeper terrain.
-- 2022–2023 have no heart rate data (no HR sensor in use yet), so 
-  year-over-year fitness comparisons start from 2024.
+## Results
 
-## Stack
-- **Python** (pandas, fitparse) — parsing raw FIT files, cleaning, exploratory analysis
-- **SQL** (SQLite) — storage and reproducible queries (`sql/analysis_queries.sql`)
-- **Power BI** — interactive dashboard with year/month breakdowns and KPI cards
+- From 9,199 raw Garmin FIT files, I parsed 439 activities and kept 215 MTB rides after cleaning (214 rides in 2023–2026, plus one 0.1 km test ride in December 2022 that is filtered out of the dashboard).
+- Across 2023–2026 I logged **214 rides**, **7,655 km**, and **158,819 m** of elevation gain (about 650 hours of riding).
+- **2025** was my highest-volume season (74 rides, 2,853 km, 53,211 m). Riding peaks in May (42 rides) and stops in winter.
+- Time-weighted average VAM (`total_ascent_m / total_hours`) was highest in **2024 at 284 m/h** (average HR: 136 bpm). Between **2025 and 2026**, average VAM increased from **232 to 265 m/h** while average HR dropped from **132 to 124 bpm**.
+- Heart rate recording starts in 2024 (I did not use an HR sensor in 2023; overall average HR for 2024–2026 is 130 bpm).
+- Because VAM depends heavily on route gradient and terrain selection, these numbers do not prove a fitness gain on their own.
 
-## Data source & privacy
-Personal activity data exported from Garmin Connect. Raw GPS traces are 
-excluded from this repo (`.gitignore`) to avoid exposing home location. 
-Only aggregated metrics (distance, heart rate, elevation, speed) are shared.
+### Data quality fix
 
-## Project structure
-```
-├── data/
-│ ├── raw/ # raw FIT exports (gitignored)
-│ └── processed/ # cleaned CSVs + SQLite database
-├── notebooks/
-│ └── 01_exploration.ipynb # main analysis notebook
-├── sql/
-│ └── analysis_queries.sql # reproducible SQL analysis
-├── powerbi/
-│ └── mtb_dashboard.pbix # interactive dashboard
-└── src/
-├── parse_fit.py # FIT file parser
-├── clean_data.py # data cleaning & MTB filtering
-└── load_to_sql.py # loads clean data into SQLite
-```
-## How to reproduce
+While reviewing the dataset, I found that every ride had been loaded twice: on Windows' case-insensitive filesystem, `src/parse_fit.py` matched the same files with both `glob("*.FIT")` and `glob("*.fit")`. I fixed `src/parse_fit.py` to read each file once, added deduplication to `src/clean_data.py`, and rebuilt `data/processed/` and the SQLite database (reducing the 2023–2026 count from 428 duplicated rows to 214 unique rides).
+
+## How to run
+
+Raw FIT files are excluded via `.gitignore` to avoid sharing GPS tracks. Cleaned summary CSVs and the SQLite database are included in `data/processed/`.
+
 ```bash
 pip install -r requirements.txt
-python src/parse_fit.py      # parses raw FIT files into activity summary
-python src/clean_data.py     # filters to MTB rides, adds derived columns
-python src/load_to_sql.py    # loads into SQLite for SQL analysis
+python src/parse_fit.py   # only needed if you have raw .fit files in data/raw/fit_files/
+python src/clean_data.py
+python src/load_to_sql.py
 ```
-Then open `notebooks/01_exploration.ipynb` or `powerbi/mtb_dashboard.pbix`.
+
+- **Notebook**: open `notebooks/01_exploration.ipynb`.
+- **SQL**: run `sql/analysis_queries.sql` against `data/processed/mtb_analytics.db`.
+- **Power BI**: open `powerbi/mtb_dashboard.pbip` in Power BI Desktop.
+
+### Updating the CSV path in Power BI
+
+The semantic model in `powerbi/mtb_dashboard.SemanticModel/definition/tables/mtb_rides_clean.tmdl` currently references a local Windows path:
+
+```text
+C:\mtb-training-analytics\data\processed\mtb_rides_clean.csv
+```
+
+To refresh the report on another machine, either change the source path in Power BI Desktop (**Transform data -> Data source settings -> Change Source**) or edit the `File.Contents(...)` path in `mtb_rides_clean.tmdl` and click **Refresh**.

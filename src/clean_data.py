@@ -12,29 +12,26 @@ OUT_PATH = Path("data/processed/mtb_rides_clean.csv")
 def load_and_clean() -> pd.DataFrame:
     df = pd.read_csv(RAW_SUMMARY)
 
-    # Keep only real MTB rides
+    if "filename" in df.columns:
+        df = df.drop_duplicates(subset=["filename"])
+
     df = df[(df["sport"] == "cycling") & (df["sub_sport"] == "mountain")].copy()
 
-    # Parse timestamp
     df["start_time"] = pd.to_datetime(df["start_time"], errors="coerce")
     df = df.dropna(subset=["start_time"])
 
-    # Unit conversions
     df["distance_km"] = df["total_distance_m"] / 1000
     df["duration_min"] = df["total_timer_time_s"] / 60
     df["avg_speed_kmh"] = df["avg_speed_ms"] * 3.6
     df["max_speed_kmh"] = df["max_speed_ms"] * 3.6
 
-    # Derived time features
     df["year"] = df["start_time"].dt.year
     df["month"] = df["start_time"].dt.month
     df["date"] = df["start_time"].dt.date
     df["day_of_week"] = df["start_time"].dt.day_name()
 
-    # Drop obviously broken rows (e.g. 0 distance, negative values)
     df = df[df["distance_km"] > 0.1]
-
-    # Sort chronologically
+    df = df.drop_duplicates(subset=["start_time", "distance_km", "duration_min", "total_ascent_m"])
     df = df.sort_values("start_time").reset_index(drop=True)
 
     keep_cols = [

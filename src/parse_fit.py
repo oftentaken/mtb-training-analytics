@@ -42,7 +42,10 @@ def parse_single_fit(filepath: Path) -> dict | None:
 
 def build_activities_table(fit_folder: Path) -> pd.DataFrame:
     """Loop through all FIT files in a folder and build a summary DataFrame."""
-    fit_files = list(fit_folder.glob("*.FIT")) + list(fit_folder.glob("*.fit"))
+    fit_files = sorted(
+        p for p in fit_folder.iterdir()
+        if p.is_file() and p.suffix.lower() == ".fit"
+    )
     print(f"Found {len(fit_files)} FIT files. Parsing...")
 
     records = []

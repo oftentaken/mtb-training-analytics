@@ -1,0 +1,260 @@
+table mtb_rides_clean
+	lineageTag: 426cae84-9c06-4f5c-87b7-23bab6244a1f
+
+	/// Total number of recorded MTB rides in the current filter context.
+	measure 'Total Rides' = COUNTROWS ( 'mtb_rides_clean' )
+		formatString: #,0
+		displayFolder: Metrics
+		lineageTag: 7f9b80e5-2768-4ce7-80b6-5a025cbba99f
+
+	/// Total riding distance in kilometers.
+	measure 'Total Distance (km)' = SUM ( 'mtb_rides_clean'[distance_km] )
+		formatString: #,0
+		displayFolder: Metrics
+		lineageTag: 51808c2e-f982-4cdc-ab2b-4985cdcd40ad
+
+	/// Total elevation gain (ascent) in meters.
+	measure 'Total Elevation (m)' = SUM ( 'mtb_rides_clean'[total_ascent_m] )
+		formatString: #,0
+		displayFolder: Metrics
+		lineageTag: 1b2fa6dc-2239-4941-a6b7-9aa4917bf11c
+
+	/// Total ride duration in hours, converted from duration_min.
+	measure 'Total Duration (h)' = DIVIDE ( SUM ( 'mtb_rides_clean'[duration_min] ), 60 )
+		formatString: #,0.0
+		displayFolder: Metrics
+		lineageTag: a31dc052-8f20-4762-8974-e29e8f33f3cc
+
+	/// Average ride heart rate in beats per minute (recorded from 2024 onward; blank when missing).
+	measure 'Avg Heart Rate (bpm)' = AVERAGE ( 'mtb_rides_clean'[avg_heart_rate] )
+		formatString: 0
+		displayFolder: Metrics
+		lineageTag: dd386ef4-8d32-407f-8073-81f716dd6d5e
+
+	/// Time-weighted average VAM (m/h): total elevation gain divided by total ride hours across rides with positive duration.
+	measure 'Avg VAM (m/h)' =
+			VAR _ascent =
+				CALCULATE (
+					[Total Elevation (m)],
+					KEEPFILTERS ( 'mtb_rides_clean'[duration_min] > 0 )
+				)
+			VAR _hours =
+				CALCULATE (
+					[Total Duration (h)],
+					KEEPFILTERS ( 'mtb_rides_clean'[duration_min] > 0 )
+				)
+			RETURN
+				DIVIDE ( _ascent, _hours )
+		formatString: #,0
+		displayFolder: Metrics
+		lineageTag: 815f0cab-60c7-4cf0-a62c-9b12354c613c
+
+	/// Year-over-year percentage change in Avg VAM compared to the previous calendar year.
+	measure 'Avg VAM YoY (%)' =
+			VAR _currentYear = SELECTEDVALUE ( 'mtb_rides_clean'[year] )
+			VAR _current = [Avg VAM (m/h)]
+			VAR _previous =
+				IF (
+					NOT ISBLANK ( _currentYear ),
+					CALCULATE (
+						[Avg VAM (m/h)],
+						REMOVEFILTERS ( 'mtb_rides_clean'[year] ),
+						'mtb_rides_clean'[year] = _currentYear - 1
+					)
+				)
+			RETURN
+				IF (
+					NOT ISBLANK ( _current ) && NOT ISBLANK ( _previous ),
+					DIVIDE ( _current - _previous, _previous )
+				)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: YoY Comparisons
+		lineageTag: 4558eb2a-7c26-49cd-a3d2-804dee026f9a
+
+	/// Year-over-year change in Avg Heart Rate (bpm) compared to the previous calendar year (available from 2025 vs 2024).
+	measure 'Avg HR YoY (bpm)' =
+			VAR _currentYear = SELECTEDVALUE ( 'mtb_rides_clean'[year] )
+			VAR _current = [Avg Heart Rate (bpm)]
+			VAR _previous =
+				IF (
+					NOT ISBLANK ( _currentYear ),
+					CALCULATE (
+						[Avg Heart Rate (bpm)],
+						REMOVEFILTERS ( 'mtb_rides_clean'[year] ),
+						'mtb_rides_clean'[year] = _currentYear - 1
+					)
+				)
+			RETURN
+				IF (
+					NOT ISBLANK ( _current ) && NOT ISBLANK ( _previous ),
+					_current - _previous
+				)
+		formatString: +0.0;-0.0;0.0
+		displayFolder: YoY Comparisons
+		lineageTag: 1e205ff6-16ad-4368-8429-b5af2cf3ff9f
+
+	/// Returns orange accent color for the peak distance year in the current selection and neutral slate for other years.
+	measure 'Year Distance Bar Color' =
+			VAR _currentDist = [Total Distance (km)]
+			VAR _maxDist =
+				MAXX (
+					ALLSELECTED ( 'mtb_rides_clean'[year] ),
+					[Total Distance (km)]
+				)
+			RETURN
+				IF (
+					NOT ISBLANK ( _currentDist ) && _currentDist >= _maxDist,
+					"#EA580C",
+					"#94A3B8"
+				)
+		isHidden
+		displayFolder: Formatting
+		lineageTag: 5c647701-3f01-4f8e-9bb4-ee2af9ee06d8
+
+	column start_time
+		dataType: string
+		lineageTag: 87b68089-6703-4f11-9762-052b2419181d
+		summarizeBy: none
+		sourceColumn: start_time
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: string
+		lineageTag: 70037f40-1d3b-4656-91d1-94501882ce41
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: f1f0f536-af73-4a70-abb2-9fd95847f637
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: 017c7e10-82ea-45b3-b6c5-84cf1303a4e1
+		summarizeBy: sum
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_week
+		dataType: string
+		lineageTag: 95c44aac-412f-4c61-ae3e-a4975a42b579
+		summarizeBy: none
+		sourceColumn: day_of_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column distance_km
+		dataType: double
+		lineageTag: 1ce0036e-aad2-4b70-89b2-dcbd39a6345e
+		summarizeBy: sum
+		sourceColumn: distance_km
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column duration_min
+		dataType: double
+		lineageTag: 28abecf1-4a89-40a0-abab-c1f8b2cb7014
+		summarizeBy: sum
+		sourceColumn: duration_min
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_speed_kmh
+		dataType: string
+		lineageTag: 22e5f73f-17c4-40ea-95f1-41b4c0515054
+		summarizeBy: none
+		sourceColumn: avg_speed_kmh
+
+		annotation SummarizationSetBy = Automatic
+
+	column max_speed_kmh
+		dataType: string
+		lineageTag: 1d6f4737-1f50-497c-abc5-b35b0657e149
+		summarizeBy: none
+		sourceColumn: max_speed_kmh
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_ascent_m
+		dataType: double
+		lineageTag: aa18a0dd-8c56-4d84-a480-8cc33aef894c
+		summarizeBy: sum
+		sourceColumn: total_ascent_m
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_descent_m
+		dataType: string
+		lineageTag: a0ae3f51-08e8-451d-b470-43d726c00123
+		summarizeBy: none
+		sourceColumn: total_descent_m
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_heart_rate
+		dataType: double
+		lineageTag: 3bd51c4b-0520-4c09-ab41-2645b15853f1
+		summarizeBy: sum
+		sourceColumn: avg_heart_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column max_heart_rate
+		dataType: string
+		lineageTag: e8f342b4-c9f7-4837-bafb-6b47fb66ceaa
+		summarizeBy: none
+		sourceColumn: max_heart_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_calories
+		dataType: string
+		lineageTag: d2077b4c-1121-41fd-aaf9-7b0dba7ca5ca
+		summarizeBy: none
+		sourceColumn: total_calories
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Name' = FORMAT(DATE(2000, mtb_rides_clean[month], 1), "MMM", "en-US")
+		lineageTag: 189c7c8e-9e8f-45f8-ac78-9a3433d34926
+		summarizeBy: none
+		sortByColumn: month
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	partition mtb_rides_clean = m
+		mode: import
+		source =
+				let
+				    Źródło = Csv.Document(File.Contents("C:\mtb-training-analytics\data\processed\mtb_rides_clean.csv"),[Delimiter=",", Columns=14, Encoding=1250, QuoteStyle=QuoteStyle.None]),
+				    #"Nagłówki o podwyższonym poziomie" = Table.PromoteHeaders(Źródło, [PromoteAllScalars=true]),
+				    #"Zmieniono typ z ustawieniami regionalnymi" = Table.TransformColumnTypes(#"Nagłówki o podwyższonym poziomie", {{"distance_km", type number}, {"duration_min", type number}, {"total_ascent_m", type number}, {"avg_heart_rate", type number}}, "en-US"),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Zmieniono typ z ustawieniami regionalnymi", {{"year", Int64.Type}, {"month", Int64.Type}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each ([year] <> 2022))
+				in
+				    #"Filtered Rows"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Nawigacja
+

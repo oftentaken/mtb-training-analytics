@@ -15,7 +15,6 @@ def load_to_sqlite():
     conn = sqlite3.connect(DB_PATH)
     df.to_sql("rides", conn, if_exists="replace", index=False)
 
-    # Quick sanity check
     count = conn.execute("SELECT COUNT(*) FROM rides").fetchone()[0]
     print(f"Loaded {count} rides into {DB_PATH}, table 'rides'")
 
