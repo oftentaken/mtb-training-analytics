@@ -23,12 +23,12 @@ While reviewing the dataset, I found that every ride had been loaded twice: on W
 
 ## How to run
 
-Raw FIT files are excluded via `.gitignore` to avoid sharing GPS tracks. Cleaned summary CSVs and the SQLite database are included in `data/processed/`.
+Raw FIT files (`data/raw/`) and the full intermediate summary (`data/processed/all_activities_summary.csv`) are gitignored and kept local only. The cleaned MTB dataset (`data/processed/mtb_rides_clean.csv`) and SQLite database (`data/processed/mtb_analytics.db`) are included in the repository.
 
 ```bash
 pip install -r requirements.txt
 python src/parse_fit.py   # only needed if you have raw .fit files in data/raw/fit_files/
-python src/clean_data.py
+python src/clean_data.py  # requires local data/processed/all_activities_summary.csv
 python src/load_to_sql.py
 ```
 

@@ -1,14 +1,23 @@
 """
 Parse Garmin FIT files and build a summary table of all activities.
 """
+import re
 import fitparse
 import pandas as pd
 from pathlib import Path
-from datetime import datetime
+
+
+def extract_activity_id(filepath: Path) -> str:
+    """Return numeric activity ID from a Garmin FIT filename without any email prefix."""
+    match = re.search(r"(\d+)(?=\.fit$)", filepath.name, re.IGNORECASE)
+    if match:
+        return match.group(1)
+    return filepath.stem.rsplit("_", 1)[-1]
 
 
 def parse_single_fit(filepath: Path) -> dict | None:
     """Extract session-level summary from one FIT file. Returns None if unreadable."""
+    activity_id = extract_activity_id(filepath)
     try:
         fitfile = fitparse.FitFile(str(filepath))
         session_data = {}
@@ -21,7 +30,7 @@ def parse_single_fit(filepath: Path) -> dict | None:
             return None
 
         return {
-            "filename": filepath.name,
+            "filename": activity_id,
             "sport": session_data.get("sport"),
             "sub_sport": session_data.get("sub_sport"),
             "start_time": session_data.get("start_time"),
@@ -36,7 +45,7 @@ def parse_single_fit(filepath: Path) -> dict | None:
             "total_calories": session_data.get("total_calories"),
         }
     except Exception as e:
-        print(f"Skipped {filepath.name}: {e}")
+        print(f"Skipped {activity_id}: {e}")
         return None
 
 

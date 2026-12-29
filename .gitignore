@@ -219,6 +219,7 @@ __marimo__/
 
 data/raw/
 !data/raw/.gitkeep
+data/processed/all_activities_summary.csv
 *.gpx
 *.fit
 **/.pbi/
